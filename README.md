@@ -1,6 +1,6 @@
 # 3학년부 업무수첩
 
-별도 빌드 없이 public/index.html을 열 수 있는 정적 웹페이지입니다.
+별도 빌드 없이 public/index.html을 열 수 있는 정적 웹페이지입니다. [업무수첩 열기](https://3handover.pages.dev/) · [첫 학년회의로 이동](https://3handover.pages.dev/#item-0302-8)
 
 ## 배포
 

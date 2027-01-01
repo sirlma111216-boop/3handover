@@ -79,7 +79,7 @@ function draft(t){return practical(t)|| '제목  [학년도] 3학년 '+t.title+'
 function details(t){
  const step=(i,title,html)=>'<div class="step"><b>'+i+'</b><div><h3>'+title+'</h3>'+html+'</div></div>';
  const copy=(key,txt)=>'<button class="copy" data-copy="'+key+'" data-id="'+t.id+'">'+icon('copy')+txt+'</button>';
- return '<div class="detail">'+(t.plan?'<p class="tip">권장 준비일입니다. 실제 일정은 올해 학사일정과 계약·접수 기한에 맞추세요.</p>':'')+step(1,'먼저 확인할 자료',refs(t)+'<p>'+t.prep+'</p>'+(prior[t.id]?'<aside-note><b>2025년 보완 자료 · '+prior[t.id].file+'</b><br>'+prior[t.id].note+'</aside-note>':''))+
+ return '<div class="detail">'+copy('link','이 업무 링크 복사')+(t.plan?'<p class="tip">권장 준비일입니다. 실제 일정은 올해 학사일정과 계약·접수 기한에 맞추세요.</p>':'')+step(1,'먼저 확인할 자료',refs(t)+'<p>'+t.prep+'</p>'+(prior[t.id]?'<aside-note><b>2025년 보완 자료 · '+prior[t.id].file+'</b><br>'+prior[t.id].note+'</aside-note>':''))+
  step(2,'담임과 협의하기','<div class="quote">'+t.talk+copy('talk','안내문 복사')+'</div>')+
  step(3,'처리 및 보고','<p>'+t.report+'</p>'+(t.date==='0116'?graduation:'')+(money[t.date]?budgetTable(money[t.date].map(i=>budgets[i])):'')+(t.date==='0320'&&tab!==6?rotation():'')+'<details><summary>기안이 필요한 경우 · 작성 틀</summary><pre>'+draft(t)+'</pre>'+copy('draft','기안 틀 복사')+'</details>')+
  step(4,'완료 확인',checks(t).map((x,i)=>'<label class="verify"><input type="checkbox" data-key="'+t.id+i+'" '+(state[t.id+i]?'checked':'')+'>'+x+'</label>').join('')+(!special[t.date]?'':'<p>'+t.end+'</p>'))+
@@ -127,8 +127,15 @@ function render(){
  $('#content').innerHTML=html;
  $('#filter').value=filter;
 }
+function linkedTask(){
+ const t=unique.get(location.hash.slice(6));
+ if(!t||!location.hash.startsWith('#item-'))return;
+ tab=0;mo=t.m;expanded=new Set([t.id]);q='';$('#query').value='';filter='all';render();
+ document.getElementById('item-'+t.id).scrollIntoView();
+}
+window.addEventListener('hashchange',linkedTask);
 function closeMenu(){document.body.classList.remove('menu')}
-function start(){expanded.clear();filter='all';closeMenu();window.scrollTo(0,0);render()}
+function start(){if(location.hash&&location.protocol!=='file:')history.replaceState(null,'',location.pathname);expanded.clear();filter='all';closeMenu();window.scrollTo(0,0);render()}
 function change(n,m=mo){tab=n;mo=m;q='';$('#query').value='';start()}
 $('#menu').innerHTML=icon('menu');
 $('#find span').innerHTML=icon('search');
@@ -170,8 +177,8 @@ document.addEventListener('click',async e=>{
  }
  if(d.save){let k='s'+d.save;state[k]=!state[k];persist();refresh(d.save);return}
  if(d.copy){
-  const t=unique.get(d.id),str=d.copy==='talk'?message(t):draft(t);
-  try{await navigator.clipboard.writeText(str);toast('복사했습니다. 대괄호 내용을 채워 주세요.')}catch{
+  const t=unique.get(d.id),str=d.copy==='link'?location.href.split('#')[0]+'#item-'+t.id:d.copy==='talk'?message(t):draft(t);
+  try{await navigator.clipboard.writeText(str);toast(d.copy==='link'?'업무 링크를 복사했습니다.':'복사했습니다. 대괄호 내용을 채워 주세요.')}catch{
    $('#help').innerHTML='<h2>직접 복사</h2><textarea readonly>'+safe(str)+'</textarea><button id="dismiss">닫기</button>';$('#help').showModal();$('#help textarea').select()
   }return
  }
@@ -188,3 +195,4 @@ let restore;
 window.addEventListener('beforeprint',()=>{restore=expanded;expanded=new Set(current.map(t=>t.id));render()});
 window.addEventListener('afterprint',()=>{if(restore){expanded=restore;restore=null;render()}});
 render();
+linkedTask();
