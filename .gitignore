@@ -1,0 +1,13 @@
+/*
+!/.gitignore
+!/README.md
+!/public/
+/public/*
+!/public/index.html
+!/public/style.css
+!/public/app.js
+!/public/data.js
+!/public/practice.js
+!/public/school.svg
+!/public/_headers
+!/public/robots.txt
